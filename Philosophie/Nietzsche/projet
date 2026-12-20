@@ -1,9 +1,0 @@
-#!/bin/zsh
-set -eu
-cd "${0:A:h}"
-export PATH="$PWD/../../paie/.local/bin:$PATH"
-case "${1:-studio}" in
-  video) exec node_modules/.bin/remotion render src/index.tsx Nietzsche out/Nietzsche.mp4 --browser-executable='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --concurrency=5 --crf=17 --overwrite ;;
-  test) exec node_modules/.bin/tsc --noEmit ;;
-  studio) exec node_modules/.bin/remotion studio src/index.tsx ;;
-esac

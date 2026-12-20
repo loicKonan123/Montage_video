@@ -1,7 +1,0 @@
-# Les règles communes sont à la racine de Montage.
-.local/
-node_modules/
-out/*
-!out/*.srt
-!out/Apercu*.jpg
-.DS_Store
