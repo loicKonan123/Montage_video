@@ -1,0 +1,39 @@
+# macOS et outils locaux
+.DS_Store
+._*
+.local/
+.cache/
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+*.tsbuildinfo
+
+# Le nom sans barre finale couvre également le lien de Nietzsche.
+node_modules
+
+# Réglages personnels et secrets
+.env
+.env.*
+!.env.example
+.npmrc
+.aws/
+*.pem
+*.key
+*.p12
+
+# Rendus et modèles. Conserver les pistes de montage et les sous-titres.
+*.mp4
+*.mov
+*.ffconcat
+*.onnx
+*.safetensors
+out/*
+!out/*.srt
+!out/Apercu*.jpg
+!out/Voix/
+out/Voix/*
+!out/Voix/javert.wav
+!out/Voix/charles.wav
+!out/Voix/jean.wav
+!out/Voix/tom.wav
