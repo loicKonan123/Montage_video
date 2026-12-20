@@ -1,0 +1,15 @@
+#!/bin/zsh
+set -eu
+cd "${0:A:h}"
+export PATH="$PWD/../../paie/.local/bin:$PATH"
+browser='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+case "${1:-studio}" in
+  video) node_modules/.bin/remotion render src/enfant.tsx Enfant out/Enfant.mp4 --browser-executable="$browser" --concurrency=5 --crf=17 --overwrite ;;
+  studio) exec node_modules/.bin/remotion studio src/enfant.tsx ;;
+  assembler) ;;
+  *) exit 1 ;;
+esac
+export DYLD_LIBRARY_PATH="$PWD/node_modules/@remotion/compositor-darwin-arm64"
+duration=$("$DYLD_LIBRARY_PATH/ffprobe" -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 out/Nietzsche.mp4 | head -1 | cut -d, -f1)
+printf "file 'Nietzsche.mp4'\nduration %s\nfile 'Enfant.mp4'\n" "$duration" > out/chapitre.ffconcat
+"$DYLD_LIBRARY_PATH/ffmpeg" -loglevel warning -y -f concat -safe 0 -i out/chapitre.ffconcat -c:v copy -c:a aac -b:a 192k -movflags +faststart out/Nietzsche-01.mp4

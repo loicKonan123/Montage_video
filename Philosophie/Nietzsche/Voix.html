@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nietzsche · Choisir la voix du prologue</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1012;color:#f6ead7;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:36px 4vw}
+header,footer,.controls,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{font-size:14px;color:#d7c8b4}
+.tag,small{font:600 13px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#ffb259}
+a{color:#ffbf77;text-underline-offset:4px}
+h1,h2{font:normal clamp(39px,5.3vw,76px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:32px 0 12px}
+h1 i{color:#ffb259}
+h2{font-size:34px;margin:0 0 10px}
+p{margin:0 0 22px;color:#dccebc}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:34px;margin:36px 0}
+video{aspect-ratio:16/9;width:100%;background:black;display:block}
+.controls{background:#191d20;padding:16px}
+button{font:inherit;cursor:pointer;border:1px solid #ffffff30;background:transparent;color:inherit;padding:7px 12px;border-radius:4px}
+button:hover,button:focus-visible{border-color:#ffb259}
+button[aria-pressed=true]{background:#ffb259;color:#151210;border-color:#ffb259}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+nav button{font-size:14px}
+#voices{display:grid;gap:8px}
+#voices button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:12px 16px}
+#voices b{font:normal 25px Georgia,serif}
+#voices span{font-size:13px;text-align:right;max-width:68%}
+#notes{margin-top:18px;font-size:15px;min-height:3em}
+footer{border-top:1px solid #ffffff30;padding:20px 0}
+@media(max-width:800px){main{padding:22px 5%}.grid{grid-template-columns:1fr;gap:18px;margin:18px 0}h1{margin-top:22px}.controls{font-size:14px;padding:12px}nav button{flex:1;white-space:nowrap}#voices{grid-template-columns:1fr 1fr}#voices button{flex-direction:column;align-items:flex-start;padding:10px}#voices span{text-align:left;max-width:100%}h2{font-size:27px}}
+</style>
+</head>
+<body><main>
+<header><span class="tag">Nietzsche &nbsp; / &nbsp; Y01</span><a href="../Plan.html">Retour au projet</a></header>
+<h1>Une voix pour <i>Nietzsche</i></h1>
+<p>Lance la vidéo et change de voix pendant la lecture. Le lecteur reprend au même moment.</p>
+<div class="grid">
+<section aria-label="Lecture">
+<video controls playsinline preload="metadata" poster="public/lanterne.png" src="out/Voix/javert.mp4"></video>
+<div class="controls"><b id="name" aria-live="polite">Javert</b><button id="switch" type="button">Passer à Charles</button><button id="dry" aria-pressed="false">Voix seule</button><a id="file" href="out/Voix/javert.mp4" download>Télécharger</a></div>
+<nav aria-label="Répliques"><button data-t="0">00:00 · Dieu est mort</button><button data-t="9.2">00:09 · La lanterne</button><button data-t="23.7">00:24 · Nos valeurs</button><button data-t="34.2">00:34 · Nietzsche</button></nav>
+<p id="notes"></p>
+</section>
+<section><h2>Les narrateurs</h2>
+<div id="voices"></div>
+</section>
+</div>
+<footer><span>Essais locaux · 38 secondes · Français</span><a href="Voix.md">Sources et réglages</a></footer>
+</main>
+<script>
+const voices=[
+ ['javert','Javert','★ Favorite · Grave','Voix grave. Essaie la dernière réplique à 00:34 pour entendre le nom de Nietzsche.'],
+ ['charles','Charles','★ Favorite · Très grave','Le registre le plus bas des essais. Vérifie si tu entends bien « son fils » dans la dernière réplique.'],
+ ['jean','Jean','Pocket TTS','Compare la façon de raconter la scène de la lanterne à partir de 00:09.'],
+ ['tom','Tom','Piper · France','Un registre plus haut. Compare les voyelles françaises et le nom de Nietzsche.'],
+ ['jacques','Jacques','macOS · Original','La voix de travail utilisée dans le premier montage.']
+];
+const el=id=>document.getElementById(id),player=document.querySelector('video');
+let dry=false,current=0;
+function select(index,initial=false){
+ const [key,name,engine,note]=voices[index];
+ const t=player.ended?0:player.currentTime,playing=!player.paused;
+ const src=key==='jacques'?(dry?'public/voix.wav':'out/Nietzsche.mp4'):'out/Voix/'+key+(dry?'.wav':'.mp4');
+ current=index;
+ el('name').textContent=name;
+ const next=key==='javert'?1:0;
+ el('switch').textContent='Passer à '+voices[next][1];
+ el('switch').onclick=()=>select(next);
+ el('notes').textContent=note;
+ el('dry').setAttribute('aria-pressed',String(dry));
+ el('file').href=src;
+ Array.from(el('voices').children).forEach((b,k)=>b.setAttribute('aria-pressed',String(index===k)));
+ if(initial)return;
+ player.src=src;
+ player.currentTime=t;
+ if(playing)player.play().catch(()=>player.focus());
+}
+voices.forEach(([id,name,desc],i)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<b>'+name+'</b><span>'+desc+'</span>';
+ btn.onclick=()=>select(i);
+ el('voices').append(btn)
+});
+el('dry').onclick=()=>{dry=!dry;select(current)};
+// Une copie du dépôt contient les WAV avant le premier rendu vidéo.
+player.onerror=()=>{
+ if(dry)return;
+ dry=true;
+ select(current);
+ el('notes').textContent='Vidéo indisponible. La voix seule est prête à écouter.';
+};
+document.querySelectorAll('[data-t]').forEach(btn=>btn.onclick=()=>{
+ player.currentTime=Number(btn.dataset.t);
+ player.play().catch(()=>player.focus())
+});
+select(0,true);
+if(player.error)player.onerror();
+</script></body></html>
